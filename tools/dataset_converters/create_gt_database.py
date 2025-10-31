@@ -121,7 +121,8 @@ def create_groundtruth_database(dataset_class_name,
                                 lidar_only=False,
                                 bev_only=False,
                                 coors_range=None,
-                                with_mask=False):
+                                with_mask=False,
+                                subfolder=None):
     """Given the raw data, generate the ground truth database.
 
     Args:
@@ -142,8 +143,13 @@ def create_groundtruth_database(dataset_class_name,
             Default: True.
         with_mask (bool, optional): Whether to use mask.
             Default: False.
+        subfolder: Additional folder to data_path (osp.join)
     """
     print(f'Create GT Database of {dataset_class_name}')
+
+    if subfolder:
+        data_path = osp.join(data_path, subfolder)
+
     dataset_cfg = dict(
         type=dataset_class_name, data_root=data_path, ann_file=info_path)
     if dataset_class_name == 'KittiDataset':

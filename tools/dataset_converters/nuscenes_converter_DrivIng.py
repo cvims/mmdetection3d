@@ -83,8 +83,6 @@ def create_nuscenes_driving_infos(root_path,
             len(train_scenes), len(val_scenes)))
     train_nusc_infos, val_nusc_infos = _fill_trainval_infos(
         nusc, train_scenes, val_scenes, test, max_sweeps=max_sweeps)
-    print('TODO REMOVE NEXT LINE - THIS IS JUST FOR TESTING!')
-    val_nusc_infos = train_nusc_infos
 
     metadata = dict(version=version)
     if test:

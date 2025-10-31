@@ -12,7 +12,7 @@ from typing import Dict, Optional, Any
 import numpy as np
 from tqdm import tqdm
 
-from nuscenesdriving import NuScenes
+from nuscenesdriving import NuScenesDrivIng
 from nuscenesdriving.eval.common.config import config_factory
 from nuscenesdriving.eval.tracking.evaluate import TrackingEval
 from nuscenesdriving.eval.tracking.utils import category_to_tracking_name
@@ -30,7 +30,7 @@ class TestMain(unittest.TestCase):
             shutil.rmtree(self.res_eval_folder)
 
     @staticmethod
-    def _mock_submission(nusc: NuScenes,
+    def _mock_submission(nusc: NuScenesDrivIng,
                          split: str,
                          add_errors: bool = False) -> Dict[str, dict]:
         """
@@ -149,7 +149,7 @@ class TestMain(unittest.TestCase):
         """
         random.seed(42)
         np.random.seed(42)
-        assert 'NUSCENES' in os.environ, 'Set NUSCENES env. variable to enable tests.'
+        assert 'NuScenesDrivIng' in os.environ, 'Set NuScenesDrivIng env. variable to enable tests.'
 
         if eval_set.startswith('mini'):
             version = 'v1.0-mini'
@@ -157,7 +157,7 @@ class TestMain(unittest.TestCase):
             version = 'v1.0-test'
         else:
             version = 'v1.0-trainval'
-        nusc = NuScenes(version=version, dataroot=os.environ['NUSCENES'], verbose=False)
+        nusc = NuScenesDrivIng(version=version, dataroot=os.environ['NuScenesDrivIng'], verbose=False)
 
         with open(self.res_mockup, 'w') as f:
             mock = self._mock_submission(nusc, eval_set, add_errors=add_errors)
@@ -165,7 +165,7 @@ class TestMain(unittest.TestCase):
 
         cfg = config_factory('tracking_nips_2019')
         nusc_eval = TrackingEval(cfg, self.res_mockup, eval_set=eval_set, output_dir=self.res_eval_folder,
-                                 nusc_version=version, nusc_dataroot=os.environ['NUSCENES'], verbose=False)
+                                 nusc_version=version, nusc_dataroot=os.environ['NuScenesDrivIng'], verbose=False)
         metrics = nusc_eval.main(render_curves=render_curves)
 
         return metrics

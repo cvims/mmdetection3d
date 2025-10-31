@@ -95,7 +95,8 @@ def nuscenes_driving_data_prep(root_path,
                        version,
                        dataset_name,
                        out_dir,
-                       max_sweeps=10):
+                       max_sweeps=10,
+                       subfolder='di_day'):
     """Prepare data related to nuScenes dataset.
 
     Related data consists of '.pkl' files recording basic infos,
@@ -110,18 +111,22 @@ def nuscenes_driving_data_prep(root_path,
         max_sweeps (int, optional): Number of input consecutive frames.
             Default: 10
     """
+    if subfolder:
+        root_path = osp.join(root_path, subfolder)
+        out_dir = osp.join(out_dir, subfolder)
+
     nuscenes_converter_DrivIng.create_nuscenes_driving_infos(
         root_path, info_prefix, version=version, max_sweeps=max_sweeps)
 
     if version == 'v1.0-test':
         info_test_path = osp.join(out_dir, f'{info_prefix}_infos_test.pkl')
-        update_pkl_infos('nuscenes-driving', out_dir=out_dir, pkl_path=info_test_path)
+        update_pkl_infos('nuscenes-driving', out_dir=out_dir, pkl_path=info_test_path, subfolder=subfolder)
         return
 
     info_train_path = osp.join(out_dir, f'{info_prefix}_infos_train.pkl')
     info_val_path = osp.join(out_dir, f'{info_prefix}_infos_val.pkl')
-    update_pkl_infos('nuscenes-driving', out_dir=out_dir, pkl_path=info_train_path)
-    update_pkl_infos('nuscenes-driving', out_dir=out_dir, pkl_path=info_val_path)
+    update_pkl_infos('nuscenes-driving', out_dir=out_dir, pkl_path=info_train_path, subfolder=subfolder)
+    update_pkl_infos('nuscenes-driving', out_dir=out_dir, pkl_path=info_val_path, subfolder=subfolder)
     create_groundtruth_database(dataset_name, root_path, info_prefix,
                                 f'{info_prefix}_infos_train.pkl')
 
@@ -353,6 +358,11 @@ parser.add_argument(
     action='store_true',
     help='''Whether to skip saving image and lidar.
         Only used when dataset is Waymo!''')
+parser.add_argument(
+    '--subfolder',
+    type=str,
+    help='To use the correct recording. Only used for nuscenes-driving!'
+)
 args = parser.parse_args()
 
 if __name__ == '__main__':
@@ -416,7 +426,8 @@ if __name__ == '__main__':
         if args.only_gt_database:
             create_groundtruth_database('NuScenesDrivIngDataset', args.root_path,
                                         args.extra_tag,
-                                        f'{args.extra_tag}_infos_train.pkl')
+                                        f'{args.extra_tag}_infos_train.pkl',
+                                        subfolder=args.subfolder)
         else:
             train_version = f'{args.version}-trainval'
             nuscenes_driving_data_prep(
@@ -425,7 +436,8 @@ if __name__ == '__main__':
                 version=train_version,
                 dataset_name='NuScenesDrivIngDataset',
                 out_dir=args.out_dir,
-                max_sweeps=args.max_sweeps)
+                max_sweeps=args.max_sweeps,
+                subfolder=args.subfolder)
             test_version = f'{args.version}-test'
             nuscenes_driving_data_prep(
                 root_path=args.root_path,
@@ -433,21 +445,24 @@ if __name__ == '__main__':
                 version=test_version,
                 dataset_name='NuScenesDrivIngDataset',
                 out_dir=args.out_dir,
-                max_sweeps=args.max_sweeps)
+                max_sweeps=args.max_sweeps,
+                subfolder=args.subfolder)
     elif args.dataset == 'nuscenes-driving' and args.version == 'v1.0-mini':
         if args.only_gt_database:
             create_groundtruth_database('NuScenesDrivIngDataset', args.root_path,
                                         args.extra_tag,
-                                        f'{args.extra_tag}_infos_train.pkl')
+                                        f'{args.extra_tag}_infos_train.pkl',
+                                        subfolder=args.subfolder)
         else:
             train_version = f'{args.version}'
             nuscenes_driving_data_prep(
                 root_path=args.root_path,
                 info_prefix=args.extra_tag,
                 version=train_version,
-                dataset_name='NuScenesDataset',
+                dataset_name='NuScenesDrivIngDataset',
                 out_dir=args.out_dir,
-                max_sweeps=args.max_sweeps)
+                max_sweeps=args.max_sweeps,
+                subfolder=args.subfolder)
     elif args.dataset == 'waymo':
         waymo_data_prep(
             root_path=args.root_path,

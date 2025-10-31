@@ -11,6 +11,7 @@ Example:
 import argparse
 import copy
 import time
+import os
 from os import path as osp
 from pathlib import Path
 
@@ -416,7 +417,7 @@ def update_nuscenes_infos(pkl_path, out_dir):
     mmengine.dump(converted_data_info, out_path, 'pkl')
 
 
-def update_nuscenes_driving_infos(pkl_path, out_dir):
+def update_nuscenes_driving_infos(pkl_path, out_dir, subfolder):
     camera_types = [
         'back_left_camera',
         'left_camera',
@@ -426,6 +427,7 @@ def update_nuscenes_driving_infos(pkl_path, out_dir):
         'back_right_camera',
     ]
     print(f'{pkl_path} will be modified.')
+
     if out_dir in pkl_path:
         print(f'Warning, you may overwriting '
               f'the original data {pkl_path}.')
@@ -438,7 +440,7 @@ def update_nuscenes_driving_infos(pkl_path, out_dir):
     }
     nusc = NuScenesDrivIng(
         version=data_list['metadata']['version'],
-        dataroot='./data/nuscenes-driving',
+        dataroot=f'./data/nuscenes-driving/{subfolder}' if subfolder else './data/nuscenes-driving',
         verbose=True)
 
     print('Start updating:')
@@ -1300,11 +1302,18 @@ def parse_args():
         default='converted_annotations',
         required=False,
         help='output direction of info pkl')
+    parser.add_argument(
+        '--subfolder',
+        type=str,
+        default='',
+        required=False,
+        help='extra for dataset, e.g. for nuscenes-driving "di_day".'
+    )
     args = parser.parse_args()
     return args
 
 
-def update_pkl_infos(dataset, out_dir, pkl_path):
+def update_pkl_infos(dataset, out_dir, pkl_path, subfolder=None):
     if dataset.lower() == 'kitti':
         update_kitti_infos(pkl_path=pkl_path, out_dir=out_dir)
     elif dataset.lower() == 'waymo':
@@ -1318,7 +1327,7 @@ def update_pkl_infos(dataset, out_dir, pkl_path):
     elif dataset.lower() == 'nuscenes':
         update_nuscenes_infos(pkl_path=pkl_path, out_dir=out_dir)
     elif dataset.lower() == 'nuscenes-driving':
-        update_nuscenes_driving_infos(pkl_path=pkl_path, out_dir=out_dir)
+        update_nuscenes_driving_infos(pkl_path=pkl_path, out_dir=out_dir, subfolder=subfolder)
     elif dataset.lower() == 's3dis':
         update_s3dis_infos(pkl_path=pkl_path, out_dir=out_dir)
     else:
@@ -1330,4 +1339,4 @@ if __name__ == '__main__':
     if args.out_dir is None:
         args.out_dir = args.root_dir
     update_pkl_infos(
-        dataset=args.dataset, out_dir=args.out_dir, pkl_path=args.pkl_path)
+        dataset=args.dataset, out_dir=args.out_dir, pkl_path=args.pkl_path, subfolder=args.subfolder)

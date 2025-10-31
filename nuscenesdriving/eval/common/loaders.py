@@ -76,15 +76,15 @@ def load_gt(nusc: NuScenesDrivIng, eval_split: str, box_cls, verbose: bool = Fal
     version = nusc.version
     if eval_split in {'train', 'val', 'train_detect', 'train_track'}:
         assert version.endswith('trainval'), \
-            'Error: Requested split {} which is not compatible with NuScenes version {}'.format(eval_split, version)
+            'Error: Requested split {} which is not compatible with NuScenesDrivIng version {}'.format(eval_split, version)
     elif eval_split in {'mini_train', 'mini_val'}:
         assert version.endswith('mini'), \
-            'Error: Requested split {} which is not compatible with NuScenes version {}'.format(eval_split, version)
+            'Error: Requested split {} which is not compatible with NuScenesDrivIng version {}'.format(eval_split, version)
     elif eval_split == 'test':
         assert version.endswith('test'), \
-            'Error: Requested split {} which is not compatible with NuScenes version {}'.format(eval_split, version)
+            'Error: Requested split {} which is not compatible with NuScenesDrivIng version {}'.format(eval_split, version)
     else:
-        raise ValueError('Error: Requested split {} which this function cannot map to the correct NuScenes version.'
+        raise ValueError('Error: Requested split {} which this function cannot map to the correct NuScenesDrivIng version.'
                          .format(eval_split))
 
     if eval_split == 'test':

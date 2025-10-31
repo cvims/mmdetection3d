@@ -97,6 +97,7 @@ class NuScenesDrivIngDataset(Det3DDataset):
         self.load_type = load_type
 
         assert box_type_3d.lower() in ('lidar', 'camera')
+
         super().__init__(
             data_root=data_root,
             ann_file=ann_file,
