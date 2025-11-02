@@ -115,7 +115,7 @@ model = dict(
                 pc_range=point_cloud_range))))
 
 dataset_type = 'NuScenesDrivIngDataset'
-data_root = 'data/nuscenes-driving/'
+data_root = 'data/nuscenes-driving/di_day/'
 backend_args = None
 
 db_sampler = dict(

@@ -233,7 +233,9 @@ class NuScenesDrivingMetric(BaseMetric):
         eval_set_map = {
             'v1.0-mini': 'mini_val',
             'v1.0-trainval': 'val',
+            'v1.0-test': 'test'
         }
+
         nusc_eval = NuScenesEval(
             nusc,
             config=self.eval_detection_configs,

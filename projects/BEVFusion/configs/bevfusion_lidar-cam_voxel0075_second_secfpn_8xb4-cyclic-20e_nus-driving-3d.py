@@ -219,7 +219,7 @@ param_scheduler = [
 ]
 
 # runtime settings
-train_cfg = dict(by_epoch=True, max_epochs=epochs, val_interval=5)
+train_cfg = dict(by_epoch=True, max_epochs=epochs, val_interval=3)
 val_cfg = dict()
 test_cfg = dict()
 
@@ -237,5 +237,11 @@ auto_scale_lr = dict(enable=False, base_batch_size=32)
 default_hooks = dict(
     timer=dict(type='IterTimerHook'),
     logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
-    checkpoint=dict(type='CheckpointHook', interval=5, by_epoch=True))
+    checkpoint=dict(
+        type='CheckpointHook',
+        interval=3,
+        by_epoch=True,
+        save_best='NuScenesDrivIng metric/pred_instances_3d_NuScenes_DrivIng/NDS',
+        rule='greater',
+        max_keep_ckpts=3))
 del _base_.custom_hooks

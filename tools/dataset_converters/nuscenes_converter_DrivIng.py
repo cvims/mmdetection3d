@@ -227,52 +227,52 @@ def _fill_trainval_infos(nusc,
                 break
         info['sweeps'] = sweeps
         # obtain annotation
-        if not test:
-            annotations = [
-                nusc.get('sample_annotation', token)
-                for token in sample['anns']
-            ]
-            locs = np.array([b.center for b in boxes]).reshape(-1, 3)
-            dims = np.array([b.wlh for b in boxes]).reshape(-1, 3)
-            rots = np.array([b.orientation.yaw_pitch_roll[0]
-                             for b in boxes]).reshape(-1, 1)
-            velocity = np.array(
-                [nusc.box_velocity(token)[:2] for token in sample['anns']])
-            valid_flag = np.array(
-                [(anno['num_lidar_pts'] + anno['num_radar_pts']) > 0
-                 for anno in annotations],
-                dtype=bool).reshape(-1)
-            # convert velo from global to lidar
-            for i in range(len(boxes)):
-                velo = np.array([*velocity[i], 0.0])
-                velo = velo @ np.linalg.inv(e2g_r_mat).T @ np.linalg.inv(
-                    l2e_r_mat).T
-                velocity[i] = velo[:2]
+        # if not test:
+        annotations = [
+            nusc.get('sample_annotation', token)
+            for token in sample['anns']
+        ]
+        locs = np.array([b.center for b in boxes]).reshape(-1, 3)
+        dims = np.array([b.wlh for b in boxes]).reshape(-1, 3)
+        rots = np.array([b.orientation.yaw_pitch_roll[0]
+                            for b in boxes]).reshape(-1, 1)
+        velocity = np.array(
+            [nusc.box_velocity(token)[:2] for token in sample['anns']])
+        valid_flag = np.array(
+            [(anno['num_lidar_pts'] + anno['num_radar_pts']) > 0
+                for anno in annotations],
+            dtype=bool).reshape(-1)
+        # convert velo from global to lidar
+        for i in range(len(boxes)):
+            velo = np.array([*velocity[i], 0.0])
+            velo = velo @ np.linalg.inv(e2g_r_mat).T @ np.linalg.inv(
+                l2e_r_mat).T
+            velocity[i] = velo[:2]
 
-            names = [b.name for b in boxes]
-            for i in range(len(names)):
-                if names[i] in NuScenesDrivIngNameMapping:
-                    names[i] = NuScenesDrivIngNameMapping[names[i]]
-            names = np.array(names)
-            # we need to convert box size to
-            # the format of our lidar coordinate system
-            # which is x_size, y_size, z_size (corresponding to l, w, h)
-            gt_boxes = np.concatenate([locs, dims[:, [1, 0, 2]], rots], axis=1)
-            assert len(gt_boxes) == len(
-                annotations), f'{len(gt_boxes)}, {len(annotations)}'
-            info['gt_boxes'] = gt_boxes
-            info['gt_names'] = names
-            info['gt_velocity'] = velocity.reshape(-1, 2)
-            info['num_lidar_pts'] = np.array(
-                [a['num_lidar_pts'] for a in annotations])
-            info['num_radar_pts'] = np.array(
-                [a['num_radar_pts'] for a in annotations])
-            info['valid_flag'] = valid_flag
+        names = [b.name for b in boxes]
+        for i in range(len(names)):
+            if names[i] in NuScenesDrivIngNameMapping:
+                names[i] = NuScenesDrivIngNameMapping[names[i]]
+        names = np.array(names)
+        # we need to convert box size to
+        # the format of our lidar coordinate system
+        # which is x_size, y_size, z_size (corresponding to l, w, h)
+        gt_boxes = np.concatenate([locs, dims[:, [1, 0, 2]], rots], axis=1)
+        assert len(gt_boxes) == len(
+            annotations), f'{len(gt_boxes)}, {len(annotations)}'
+        info['gt_boxes'] = gt_boxes
+        info['gt_names'] = names
+        info['gt_velocity'] = velocity.reshape(-1, 2)
+        info['num_lidar_pts'] = np.array(
+            [a['num_lidar_pts'] for a in annotations])
+        info['num_radar_pts'] = np.array(
+            [a['num_radar_pts'] for a in annotations])
+        info['valid_flag'] = valid_flag
 
-            if 'lidarseg' in nusc.table_names:
-                info['pts_semantic_mask_path'] = osp.join(
-                    nusc.dataroot,
-                    nusc.get('lidarseg', lidar_token)['filename'])
+        if 'lidarseg' in nusc.table_names:
+            info['pts_semantic_mask_path'] = osp.join(
+                nusc.dataroot,
+                nusc.get('lidarseg', lidar_token)['filename'])
 
         if sample['scene_token'] in train_scenes:
             train_nusc_infos.append(info)

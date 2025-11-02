@@ -17,7 +17,7 @@ class_names = [
 
 metainfo = dict(classes=class_names)
 dataset_type = 'NuScenesDrivIngDataset'
-data_root = 'data/nuscenes-driving/'
+data_root = 'data/nuscenes-driving/di_day/'
 data_prefix = dict(
     pts='samples/middle_lidar',
     front_left_camera='samples/front_left_camera',
