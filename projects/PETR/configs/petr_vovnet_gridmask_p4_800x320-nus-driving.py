@@ -9,8 +9,8 @@ custom_imports = dict(imports=['projects.PETR.petr'])
 randomness = dict(seed=1, deterministic=False, diff_rank_seed=False)
 # If point cloud range is changed, the models should also change their point
 # cloud range accordingly
-point_cloud_range = [-51.2, -51.2, -5.0, 51.2, 51.2, 3.0]
-voxel_size = [0.2, 0.2, 8]
+point_cloud_range = [-54.0, -54.0, -5.0, 54.0, 54.0, 3.0]
+voxel_size=[0.075, 0.075, 0.2],
 img_norm_cfg = dict(
     mean=[103.530, 116.280, 123.675],
     std=[57.375, 57.120, 58.395],
@@ -27,8 +27,8 @@ model = dict(
     type='PETR',
     data_preprocessor=dict(
         type='Det3DDataPreprocessor',
-        mean=[103.530, 116.280, 123.675],
-        std=[57.375, 57.120, 58.395],
+        mean=[123.675, 116.280, 103.530],
+        std=[58.395, 57.120, 57.375],
         bgr_to_rgb=False,
         pad_size_divisor=32),
     use_grid_mask=True,
@@ -101,10 +101,14 @@ model = dict(
     # model training and testing settings
     train_cfg=dict(
         pts=dict(
-            grid_size=[512, 512, 1],
+            grid_size=[1440, 1440, 41],
             voxel_size=voxel_size,
             point_cloud_range=point_cloud_range,
-            out_size_factor=4,
+            out_size_factor=8,
+            gaussian_overlap=0.1,
+            min_radius=2,
+            pos_weight=-1,
+            code_weights=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2, 0.2],
             assigner=dict(
                 type='HungarianAssigner3D',
                 cls_cost=dict(type='FocalLossCost', weight=2.0),
@@ -152,10 +156,10 @@ db_sampler = dict(
     backend_args=backend_args)
 
 ida_aug_conf = {
-    'resize_lim': (0.5, 0.65),
-    'final_dim': (320, 800),
+    'resize_lim': (0.75, 0.85),
+    'final_dim': (384, 672),
     'bot_pct_lim': (0.0, 0.0),
-    'rot_lim': (0.0, 0.0),
+    'rot_lim': (-5.4, 5.4),
     'H': 1080,
     'W': 1920,
     'rand_flip': True,
@@ -271,7 +275,7 @@ optim_wrapper = dict(
     clip_grad=dict(max_norm=35, norm_type=2))
 
 num_epochs_training = 50
-val_epoch_interval = 25
+val_epoch_interval = 3
 
 lr = 1e-4
 # This schedule is mainly used by models on nuScenes dataset
@@ -296,7 +300,7 @@ param_scheduler = [
     )
 ]
 
-train_cfg = dict(max_epochs=num_epochs_training, val_interval=val_epoch_interval)
+train_cfg = dict(by_epoch=True, max_epochs=num_epochs_training, val_interval=val_epoch_interval)
 
 find_unused_parameters = False
 
@@ -309,7 +313,15 @@ default_hooks = dict(
     timer=dict(type='IterTimerHook'),
     logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
     param_scheduler=dict(type='ParamSchedulerHook'),
-    checkpoint=dict(type='CheckpointHook', interval=5, by_epoch=True),
     sampler_seed=dict(type='DistSamplerSeedHook'),
-    visualization=dict(type='Det3DVisualizationHook')
+    visualization=dict(type='Det3DVisualizationHook'),
+    checkpoint=dict(
+        type='CheckpointHook',
+        interval=3,
+        by_epoch=True,
+        max_keep_ckpts=3,
+        rule='greater',
+        save_best=
+        'NuScenesDrivIng metric/pred_instances_3d_NuScenes_DrivIng/NDS',
+    )
 )

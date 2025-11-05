@@ -1,7 +1,7 @@
 _base_ = [
-    '../../configs/_base_/datasets/nus-driving-3d.py',
-    '../../configs/_base_/default_runtime.py',
-    '../../configs/_base_/schedules/cyclic-20e.py'
+    '../../../configs/_base_/datasets/nus-driving-3d.py',
+    '../../../configs/_base_/default_runtime.py',
+    '../../../configs/_base_/schedules/cyclic-20e.py'
 ]
 backbone_norm_cfg = dict(type='LN', requires_grad=True)
 custom_imports = dict(imports=['projects.PETR.petr'])
@@ -271,7 +271,7 @@ optim_wrapper = dict(
     clip_grad=dict(max_norm=35, norm_type=2))
 
 num_epochs_training = 50
-val_epoch_interval = 25
+val_epoch_interval = 3
 
 lr = 1e-4
 # This schedule is mainly used by models on nuScenes dataset
@@ -296,7 +296,7 @@ param_scheduler = [
     )
 ]
 
-train_cfg = dict(max_epochs=num_epochs_training, val_interval=val_epoch_interval)
+train_cfg = dict(by_epoch=True, max_epochs=num_epochs_training, val_interval=val_epoch_interval)
 
 find_unused_parameters = False
 
@@ -309,7 +309,15 @@ default_hooks = dict(
     timer=dict(type='IterTimerHook'),
     logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
     param_scheduler=dict(type='ParamSchedulerHook'),
-    checkpoint=dict(type='CheckpointHook', interval=5, by_epoch=True),
     sampler_seed=dict(type='DistSamplerSeedHook'),
-    visualization=dict(type='Det3DVisualizationHook')
+    visualization=dict(type='Det3DVisualizationHook'),
+    checkpoint=dict(
+        type='CheckpointHook',
+        interval=3,
+        by_epoch=True,
+        max_keep_ckpts=3,
+        rule='greater',
+        save_best=
+        'NuScenesDrivIng metric/pred_instances_3d_NuScenes_DrivIng/NDS',
+    )
 )

@@ -200,4 +200,22 @@ param_scheduler = [
 ]
 
 # runtime settings
-train_cfg = dict(by_epoch=True, max_epochs=num_epochs, val_interval=25)
+train_cfg = dict(by_epoch=True, max_epochs=num_epochs, val_interval=3)
+
+
+# Default setting for scaling LR automatically
+#   - `enable` means enable scaling LR automatically
+#       or not by default.
+#   - `base_batch_size` = (8 GPUs) x (4 samples per GPU).
+auto_scale_lr = dict(enable=False, base_batch_size=32)
+
+default_hooks = dict(
+    timer=dict(type='IterTimerHook'),
+    logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
+    checkpoint=dict(
+        type='CheckpointHook',
+        interval=3,
+        by_epoch=True,
+        save_best='NuScenesDrivIng metric/pred_instances_3d_NuScenes_DrivIng/NDS',
+        rule='greater',
+        max_keep_ckpts=3))

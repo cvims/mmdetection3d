@@ -24,4 +24,5 @@ val_evaluator = dict(
 
 test_evaluator = val_evaluator
 test_evaluator = dict(
+    data_root=data_root,
     ann_file=data_root + 'nuscenes-driving_infos_test.pkl')

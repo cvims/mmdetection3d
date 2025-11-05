@@ -17,7 +17,13 @@ val_dataloader = dict(
         ann_file='nuscenes-driving_infos_test.pkl',
         metainfo=metainfo)
     )
-test_dataloader = val_dataloader
+
+test_dataloader = dict(
+    dataset=dict(
+        data_root=data_root,
+        ann_file='nuscenes-driving_infos_test.pkl',
+        metainfo=metainfo)
+    )
 
 val_evaluator = dict(
     data_root=data_root,

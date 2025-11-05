@@ -81,9 +81,6 @@ class DetectionEval:
                                                      verbose=verbose)
         self.gt_boxes = load_gt(self.nusc, self.eval_set, DetectionBox, verbose=verbose)
 
-        print('1', set(self.pred_boxes.sample_tokens))
-        print('2', set(self.gt_boxes.sample_tokens))
-
         assert set(self.pred_boxes.sample_tokens) == set(self.gt_boxes.sample_tokens), \
             "Samples in split doesn't match samples in predictions."
 
