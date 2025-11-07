@@ -66,6 +66,7 @@ def load_gt(nusc: NuScenesDrivIng, eval_split: str, box_cls, verbose: bool = Fal
     if verbose:
         print('Loading annotations for {} split from nuScenes version: {}'.format(eval_split, nusc.version))
     # Read out all sample_tokens in DB.
+    print('Loading annotations for {} split from nuScenes version: {}'.format(eval_split, nusc.version))
     sample_tokens_all = [s['token'] for s in nusc.sample]
     assert len(sample_tokens_all) > 0, "Error: Database has no samples!"
 

@@ -194,8 +194,8 @@ def _fill_trainval_infos(nusc,
         l2e_t = info['lidar2ego_translation']
         e2g_r = info['ego2global_rotation']
         e2g_t = info['ego2global_translation']
-        l2e_r_mat = Quaternion(l2e_r).rotation_matrix
-        e2g_r_mat = Quaternion(e2g_r).rotation_matrix
+        l2e_r_mat = np.array(l2e_r) if len(l2e_r) == 3 else Quaternion(l2e_r).rotation_matrix
+        e2g_r_mat = np.array(e2g_r) if len(e2g_r) == 3 else Quaternion(e2g_r).rotation_matrix
 
         # obtain 6 image's information per frame
         camera_types = [
@@ -330,8 +330,8 @@ def obtain_sensor2top(nusc,
 
     # obtain the RT from sensor to Top LiDAR
     # sweep->ego->global->ego'->lidar
-    l2e_r_s_mat = Quaternion(l2e_r_s).rotation_matrix
-    e2g_r_s_mat = Quaternion(e2g_r_s).rotation_matrix
+    l2e_r_s_mat = np.array(l2e_r_s) if len(l2e_r_s) == 3 else Quaternion(l2e_r_s).rotation_matrix
+    e2g_r_s_mat = np.array(e2g_r_s) if len(e2g_r_s) == 3 else Quaternion(e2g_r_s).rotation_matrix
     R = (l2e_r_s_mat.T @ e2g_r_s_mat.T) @ (
         np.linalg.inv(e2g_r_mat).T @ np.linalg.inv(l2e_r_mat).T)
     T = (l2e_t_s @ e2g_r_s_mat.T + e2g_t_s) @ (

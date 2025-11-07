@@ -28,6 +28,21 @@ from mmdet3d.datasets.utils import convert_quaternion_to_matrix
 from mmdet3d.structures import points_cam2img
 
 
+def convert_rotmat_to_transform(rotmat, translation):
+    """Convert rotation matrix and translation to transformation matrix.
+
+    Args:
+        rotmat (np.ndarray): Rotation matrix with shape (3, 3).
+        translation (np.ndarray): Translation with shape (3, ).
+    Returns:
+        np.ndarray: Transformation matrix with shape (4, 4).
+    """
+    transform = np.eye(4)
+    transform[:3, :3] = rotmat
+    transform[:3, 3] = translation
+    return transform
+
+
 def get_empty_instance():
     """Empty annotation for single instance."""
     instance = dict(
@@ -452,28 +467,56 @@ def update_nuscenes_driving_infos(pkl_path, out_dir, subfolder):
             camera_types=camera_types)
         temp_data_info['sample_idx'] = i
         temp_data_info['token'] = ori_info_dict['token']
-        temp_data_info['ego2global'] = convert_quaternion_to_matrix(
-            ori_info_dict['ego2global_rotation'],
-            ori_info_dict['ego2global_translation'])
+
+        if len(ori_info_dict['ego2global_rotation']) == 3:
+            temp_data_info['ego2global'] = convert_rotmat_to_transform(
+                ori_info_dict['ego2global_rotation'],
+                ori_info_dict['ego2global_translation'])
+        else:
+            temp_data_info['ego2global'] = convert_quaternion_to_matrix(
+                ori_info_dict['ego2global_rotation'],
+                ori_info_dict['ego2global_translation'])
+        
         temp_data_info['lidar_points']['num_pts_feats'] = ori_info_dict.get(
             'num_features', 5)
         temp_data_info['lidar_points']['lidar_path'] = Path(
             ori_info_dict['lidar_path']).name
-        temp_data_info['lidar_points'][
-            'lidar2ego'] = convert_quaternion_to_matrix(
-                ori_info_dict['lidar2ego_rotation'],
-                ori_info_dict['lidar2ego_translation'])
+        
+        if len(ori_info_dict['lidar2ego_rotation']) == 3:
+            temp_data_info['lidar_points'][
+                'lidar2ego'] = convert_rotmat_to_transform(
+                    ori_info_dict['lidar2ego_rotation'],
+                    ori_info_dict['lidar2ego_translation'])
+        else:
+            temp_data_info['lidar_points'][
+                'lidar2ego'] = convert_quaternion_to_matrix(
+                    ori_info_dict['lidar2ego_rotation'],
+                    ori_info_dict['lidar2ego_translation'])
+
         # bc-breaking: Timestamp has divided 1e6 in pkl infos.
         temp_data_info['timestamp'] = ori_info_dict['timestamp'] / 1e6
         for ori_sweep in ori_info_dict['sweeps']:
             temp_lidar_sweep = get_single_lidar_sweep()
-            temp_lidar_sweep['lidar_points'][
-                'lidar2ego'] = convert_quaternion_to_matrix(
-                    ori_sweep['sensor2ego_rotation'],
-                    ori_sweep['sensor2ego_translation'])
-            temp_lidar_sweep['ego2global'] = convert_quaternion_to_matrix(
-                ori_sweep['ego2global_rotation'],
-                ori_sweep['ego2global_translation'])
+            if len(ori_sweep['sensor2ego_rotation']) == 3:
+                temp_lidar_sweep['lidar_points'][
+                    'lidar2ego'] = convert_rotmat_to_transform(
+                        ori_sweep['sensor2ego_rotation'],
+                        ori_sweep['sensor2ego_translation'])
+            else:
+                temp_lidar_sweep['lidar_points'][
+                    'lidar2ego'] = convert_quaternion_to_matrix(
+                        ori_sweep['sensor2ego_rotation'],
+                        ori_sweep['sensor2ego_translation'])
+                
+            if len(ori_sweep['ego2global_rotation']) == 3:
+                temp_lidar_sweep['ego2global'] = convert_rotmat_to_transform(
+                    ori_sweep['ego2global_rotation'],
+                    ori_sweep['ego2global_translation'])
+            else:
+                temp_lidar_sweep['ego2global'] = convert_quaternion_to_matrix(
+                    ori_sweep['ego2global_rotation'],
+                    ori_sweep['ego2global_translation'])
+                
             lidar2sensor = np.eye(4)
             rot = ori_sweep['sensor2lidar_rotation']
             trans = ori_sweep['sensor2lidar_translation']
@@ -499,9 +542,14 @@ def update_nuscenes_driving_infos(pkl_path, out_dir, subfolder):
             # bc-breaking: Timestamp has divided 1e6 in pkl infos.
             empty_img_info[
                 'timestamp'] = ori_info_dict['cams'][cam]['timestamp'] / 1e6
-            empty_img_info['cam2ego'] = convert_quaternion_to_matrix(
-                ori_info_dict['cams'][cam]['sensor2ego_rotation'],
-                ori_info_dict['cams'][cam]['sensor2ego_translation'])
+            if len(ori_info_dict['cams'][cam]['sensor2ego_rotation']) == 3:
+                empty_img_info['cam2ego'] = convert_rotmat_to_transform(
+                    ori_info_dict['cams'][cam]['sensor2ego_rotation'],
+                    ori_info_dict['cams'][cam]['sensor2ego_translation'])
+            else:
+                empty_img_info['cam2ego'] = convert_quaternion_to_matrix(
+                    ori_info_dict['cams'][cam]['sensor2ego_rotation'],
+                    ori_info_dict['cams'][cam]['sensor2ego_translation'])
             lidar2sensor = np.eye(4)
             rot = ori_info_dict['cams'][cam]['sensor2lidar_rotation']
             trans = ori_info_dict['cams'][cam]['sensor2lidar_translation']
