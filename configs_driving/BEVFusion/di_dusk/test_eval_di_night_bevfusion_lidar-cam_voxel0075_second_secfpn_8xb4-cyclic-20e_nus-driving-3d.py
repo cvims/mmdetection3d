@@ -1,5 +1,5 @@
 _base_ = [
-    '../../projects/BEVFusion/configs/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py'
+    'di_dusk_bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py'
 ]
 
 data_root = 'data/nuscenes-driving/di_night/'

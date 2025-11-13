@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 from mmcv.transforms import BaseTransform
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 from mmdet3d.registry import TRANSFORMS
 from mmdet3d.structures.bbox_3d import LiDARInstance3DBoxes
@@ -207,3 +207,52 @@ class GlobalRotScaleTransImage(BaseTransform):
                 @ results['lidar2cam'][view].T).float()).T.numpy()
 
         return
+
+
+@TRANSFORMS.register_module()
+class PhotoMetricDistortionMultiView(BaseTransform):
+    """Apply the same photometric distortions to all camera views."""
+
+    def __init__(self,
+                 brightness_delta=32,
+                 contrast_range=(0.6, 1.4),
+                 saturation_range=(0.6, 1.4),
+                 hue_delta=18):
+        self.brightness_delta = brightness_delta
+        self.contrast_range = contrast_range
+        self.saturation_range = saturation_range
+        self.hue_delta = hue_delta
+
+    def transform(self, results):
+        imgs = results['img']
+        new_imgs = []
+
+        # sample global parameters ONCE
+        b_delta = np.random.uniform(-self.brightness_delta, self.brightness_delta)
+        contrast = np.random.uniform(*self.contrast_range)
+        saturation = np.random.uniform(*self.saturation_range)
+        hue = np.random.uniform(-self.hue_delta, self.hue_delta)
+
+        for im in imgs:
+            im = Image.fromarray(im.astype(np.uint8))
+
+            # brightness
+            if abs(b_delta) > 1e-3:
+                im = ImageEnhance.Brightness(im).enhance(1 + b_delta/255.0)
+
+            # contrast
+            im = ImageEnhance.Contrast(im).enhance(contrast)
+
+            # saturation
+            im = ImageEnhance.Color(im).enhance(saturation)
+
+            # hue shift
+            if abs(hue) > 1e-3:
+                hsv = np.array(im.convert("HSV"))
+                hsv[..., 0] = (hsv[..., 0].astype(int) + int(hue)) % 256
+                im = Image.fromarray(hsv, "HSV").convert("RGB")
+
+            new_imgs.append(np.array(im).astype(np.float32))
+
+        results['img'] = new_imgs
+        return results

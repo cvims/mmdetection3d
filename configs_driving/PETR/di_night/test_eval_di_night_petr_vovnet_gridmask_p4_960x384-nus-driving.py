@@ -1,8 +1,8 @@
 _base_ = [
-    '../../projects/PETR/configs/petr_vovnet_gridmask_p4_800x320-nus-driving.py'
+    'di_night_petr_vovnet_gridmask_p4_960x384-nus-driving.py'
 ]
 
-data_root = 'data/nuscenes-driving/di_dusk/'
+data_root = 'data/nuscenes-driving/di_night/'
 metainfo = dict(version='v1.0-test')
 
 

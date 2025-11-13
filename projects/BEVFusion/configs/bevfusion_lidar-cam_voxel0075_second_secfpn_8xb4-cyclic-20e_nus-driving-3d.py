@@ -11,14 +11,16 @@ point_cloud_range = [-54.0, -54.0, -5.0, 54.0, 54.0, 3.0]
 input_modality = dict(use_lidar=True, use_camera=True)
 backend_args = None
 
-epochs = 25
+epochs = 50
+
+final_dim = [384, 960]
 
 model = dict(
     type='BEVFusion',
     data_preprocessor=dict(
         type='Det3DDataPreprocessor',
-        mean=[123.675, 116.28, 103.53],
-        std=[58.395, 57.12, 57.375],
+        mean=[133.39681933, 134.46777097, 133.59565155],
+        std=[52.97550372, 39.42423722, 41.34866047],
         bgr_to_rgb=False),
     img_backbone=dict(
         type='mmdet.SwinTransformer',
@@ -54,8 +56,8 @@ model = dict(
         type='DepthLSSTransform',
         in_channels=256,
         out_channels=80,
-        image_size=[384, 672],
-        feature_size=[48, 84],
+        image_size=final_dim,
+        feature_size=[48, 120],
         xbound=[-54.0, 54.0, 0.3],
         ybound=[-54.0, 54.0, 0.3],
         zbound=[-10.0, 10.0, 20.0],
@@ -91,8 +93,8 @@ train_pipeline = [
         with_attr_label=False),
     dict(
         type='ImageAug3D',
-        final_dim=[384, 672],
-        resize_lim=[0.75, 0.85],
+        final_dim=final_dim,
+        resize_lim=[0.5, 0.65],
         bot_pct_lim=[0.0, 0.0],
         rot_lim=[-5.4, 5.4],
         rand_flip=True,
@@ -158,7 +160,7 @@ test_pipeline = [
         backend_args=backend_args),
     dict(
         type='ImageAug3D',
-        final_dim=[384, 672],
+        final_dim=final_dim,
         resize_lim=[1.0, 1.0],   # fixed resize (deterministic)
         bot_pct_lim=[0.0, 0.0],
         rot_lim=[0.0, 0.0],
@@ -231,8 +233,8 @@ optim_wrapper = dict(
 # Default setting for scaling LR automatically
 #   - `enable` means enable scaling LR automatically
 #       or not by default.
-#   - `base_batch_size` = (8 GPUs) x (4 samples per GPU).
-auto_scale_lr = dict(enable=False, base_batch_size=32)
+#   - `base_batch_size` = (8 GPUs) x (3 samples per GPU).
+auto_scale_lr = dict(enable=False, base_batch_size=24)
 
 default_hooks = dict(
     timer=dict(type='IterTimerHook'),

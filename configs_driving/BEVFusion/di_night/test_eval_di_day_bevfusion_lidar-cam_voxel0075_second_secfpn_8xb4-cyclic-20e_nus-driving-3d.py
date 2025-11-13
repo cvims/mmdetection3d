@@ -1,17 +1,23 @@
-_base_ = ['../../configs/centerpoint/centerpoint_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py']
-
-class_names = [
-    'car', 'truck', 'bus', 'trailer', 'barrier',
-    'motorcycle', 'bicycle', 'pedestrian'
+_base_ = [
+    'di_night_bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py'
 ]
 
-data_root = 'data/nuscenes-driving/di_dusk/'
+data_root = 'data/nuscenes-driving/di_day/'
 metainfo = dict(version='v1.0-test')
+
+db_sampler = dict(
+    data_root=data_root,
+    info_path=data_root + 'nuscenes-driving_dbinfos_test.pkl'
+)
+
 
 val_dataloader = dict(
     dataset=dict(
         data_root=data_root,
-        metainfo=metainfo))
+        ann_file='nuscenes-driving_infos_test.pkl',
+        metainfo=metainfo)
+    )
+
 test_dataloader = dict(
     dataset=dict(
         data_root=data_root,

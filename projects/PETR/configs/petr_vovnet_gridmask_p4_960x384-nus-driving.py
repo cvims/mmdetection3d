@@ -6,14 +6,22 @@ _base_ = [
 backbone_norm_cfg = dict(type='LN', requires_grad=True)
 custom_imports = dict(imports=['projects.PETR.petr'])
 
+# Driving di_day norm values (DONT USE THEM WITH PRETRAINED BACKBONE)
+# mean=[133.39681933, 134.46777097, 133.59565155]
+# std=[52.97550372, 39.42423722, 41.34866047]
+
+# ORG normalization values
+mean=[103.53, 116.28, 123.675]
+std=[57.375, 57.12, 58.395]
+
 randomness = dict(seed=1, deterministic=False, diff_rank_seed=False)
 # If point cloud range is changed, the models should also change their point
 # cloud range accordingly
-point_cloud_range = [-54.0, -54.0, -5.0, 54.0, 54.0, 3.0]
-voxel_size=[0.075, 0.075, 0.2],
+point_cloud_range = [-51.2, -51.2, -5.0, 51.2, 51.2, 3.0]
+voxel_size = [0.2, 0.2, 8]
 img_norm_cfg = dict(
-    mean=[103.530, 116.280, 123.675],
-    std=[57.375, 57.120, 58.395],
+    mean=mean,
+    std=std,
     to_rgb=False)
 # For nuScenesDrivIng we usually do 8-class detection
 class_names = [
@@ -27,8 +35,8 @@ model = dict(
     type='PETR',
     data_preprocessor=dict(
         type='Det3DDataPreprocessor',
-        mean=[123.675, 116.280, 103.530],
-        std=[58.395, 57.120, 57.375],
+        mean=mean,
+        std=std,
         bgr_to_rgb=False,
         pad_size_divisor=32),
     use_grid_mask=True,
@@ -101,14 +109,10 @@ model = dict(
     # model training and testing settings
     train_cfg=dict(
         pts=dict(
-            grid_size=[1440, 1440, 41],
+            grid_size=[512, 512, 1],
             voxel_size=voxel_size,
             point_cloud_range=point_cloud_range,
-            out_size_factor=8,
-            gaussian_overlap=0.1,
-            min_radius=2,
-            pos_weight=-1,
-            code_weights=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2, 0.2],
+            out_size_factor=4,
             assigner=dict(
                 type='HungarianAssigner3D',
                 cls_cost=dict(type='FocalLossCost', weight=2.0),
@@ -156,10 +160,10 @@ db_sampler = dict(
     backend_args=backend_args)
 
 ida_aug_conf = {
-    'resize_lim': (0.75, 0.85),
-    'final_dim': (384, 672),
+    'resize_lim': (0.5, 0.65),
+    'final_dim': (384, 960),
     'bot_pct_lim': (0.0, 0.0),
-    'rot_lim': (-5.4, 5.4),
+    'rot_lim': (0.0, 0.0),
     'H': 1080,
     'W': 1920,
     'rand_flip': True,
@@ -179,6 +183,13 @@ train_pipeline = [
     dict(type='ObjectNameFilter', classes=class_names),
     dict(
         type='ResizeCropFlipImage', data_aug_conf=ida_aug_conf, training=True),
+    dict(
+        type='PhotoMetricDistortionMultiView',
+        brightness_delta=32,
+        contrast_range=(0.6, 1.4),
+        saturation_range=(0.6, 1.4),
+        hue_delta=18
+    ),
     dict(
         type='GlobalRotScaleTransImage',
         rot_range=[-0.3925, 0.3925],
@@ -261,29 +272,27 @@ val_dataloader = dict(
         use_valid_flag=True,
         backend_args=backend_args))
 
-# Different from original PETR:
-# We don't use special lr for image_backbone
-# This seems won't affect model performance
-optim_wrapper = dict(
-    # TODO Add Amp
-    # type='AmpOptimWrapper',
-    # loss_scale='dynamic',
-    optimizer=dict(type='AdamW', lr=2e-4, weight_decay=0.01),
-    paramwise_cfg=dict(custom_keys={
-        'img_backbone': dict(lr_mult=0.1),
-    }),
-    clip_grad=dict(max_norm=35, norm_type=2))
 
-num_epochs_training = 50
+num_epochs_training = 100
 val_epoch_interval = 3
 
-lr = 1e-4
-# This schedule is mainly used by models on nuScenes dataset
-# max_norm=10 is better for SECOND
+lr = 1e-5
 optim_wrapper = dict(
     type='OptimWrapper',
-    optimizer=dict(type='AdamW', lr=lr, weight_decay=0.01),
-    clip_grad=dict(max_norm=35, norm_type=2))
+    optimizer=dict(
+        type='AdamW',
+        lr=lr,
+        weight_decay=0.01,
+        betas=(0.9, 0.98),
+        eps=1e-8
+    ),
+    paramwise_cfg=dict(
+        custom_keys={
+            'img_backbone': dict(lr_mult=0.1)  # lower LR for backbone
+        }
+    ),
+    clip_grad=dict(max_norm=5.0, norm_type=2)  # tighter clipping for stability
+)
 
 # learning rate
 param_scheduler = [

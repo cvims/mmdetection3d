@@ -1,11 +1,11 @@
-_base_ = ['../../configs/centerpoint/centerpoint_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py']
+_base_ = ['../../../configs/centerpoint/centerpoint_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py']
 
 class_names = [
     'car', 'truck', 'bus', 'trailer', 'barrier',
     'motorcycle', 'bicycle', 'pedestrian'
 ]
 
-data_root = 'data/nuscenes-driving/di_night/'
+data_root = 'data/nuscenes-driving/di_day/'
 backend_args = None
 
 point_cloud_range = [-54, -54, -5.0, 54, 54, 3.0]

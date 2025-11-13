@@ -1,8 +1,21 @@
 _base_ = [
-    '../../projects/BEVFusion/configs/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py'
+    '../../../projects/BEVFusion/configs/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py'
 ]
 
-data_root = 'data/nuscenes-driving/di_dusk/'
+data_root = 'data/nuscenes-driving/di_night/'
+
+mean=[34.02669461, 40.88143143, 43.71425076]
+std=[21.27352702, 23.91500977, 24.8232915]
+
+
+model = dict(
+    data_preprocessor=dict(
+        mean=mean,
+        std=std,
+        bgr_to_rgb=False
+    )
+)
+
 
 db_sampler = dict(
     data_root=data_root,

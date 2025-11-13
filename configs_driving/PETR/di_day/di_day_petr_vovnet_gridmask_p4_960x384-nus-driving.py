@@ -1,8 +1,25 @@
 _base_ = [
-    '../../projects/PETR/configs/petr_vovnet_gridmask_p4_800x320-nus-driving.py'
+    '../../../projects/PETR/configs/petr_vovnet_gridmask_p4_960x384-nus-driving.py'
 ]
 
 data_root = 'data/nuscenes-driving/di_day/'
+
+mean=[133.39681933, 134.46777097, 133.59565155]
+std=[52.97550372, 39.42423722, 41.34866047]
+
+model = dict(
+    data_preprocessor=dict(
+        type='Det3DDataPreprocessor',
+        mean=mean,
+        std=std,
+        bgr_to_rgb=False,
+        pad_size_divisor=32),
+)
+
+img_norm_cfg = dict(
+    mean=mean,
+    std=std,
+    to_rgb=False)
 
 
 db_sampler = dict(
