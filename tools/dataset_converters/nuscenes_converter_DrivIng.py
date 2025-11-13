@@ -51,11 +51,12 @@ def create_nuscenes_driving_infos(root_path,
 
     available_vers = ['v1.0-trainval', 'v1.0-test', 'v1.0-mini']
     assert version in available_vers
+    train_val_split = splits.create_splits_scenes()
     if version == 'v1.0-trainval':
-        train_scenes = splits.train
-        val_scenes = splits.val
+        train_scenes = train_val_split["train"]
+        val_scenes = train_val_split["val"]
     elif version == 'v1.0-test':
-        train_scenes = splits.test
+        train_scenes = train_val_split["test"]
         val_scenes = []
     else:
         raise ValueError('unknown')

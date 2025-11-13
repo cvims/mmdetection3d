@@ -114,7 +114,7 @@ model = dict(
                 pc_range=point_cloud_range))))
 
 dataset_type = 'NuScenesDrivIngDataset'
-data_root = 'data/nuscenes-driving/di_day/'
+data_root = 'data/nuscenes-driving/'
 backend_args = None
 
 db_sampler = dict(
@@ -281,32 +281,63 @@ optim_wrapper = dict(
     clip_grad=dict(max_norm=35, norm_type=2))
 
 # learning rate
+num_epochs = 20
+
+lr = 1e-4
 param_scheduler = [
-    dict(
-        type='LinearLR',
-        start_factor=1.0 / 3,
-        begin=0,
-        end=500,
-        by_epoch=False),
+    # learning rate scheduler
+    # During the first 8 epochs, learning rate increases from 0 to lr * 10
+    # during the next 12 epochs, learning rate decreases from lr * 10 to
+    # lr * 1e-4
     dict(
         type='CosineAnnealingLR',
-        T_max=num_epochs_training,
+        T_max=8,
+        eta_min=lr * 10,
+        begin=0,
+        end=8,
         by_epoch=True,
-    )
+        convert_to_iter_based=True),
+    dict(
+        type='CosineAnnealingLR',
+        T_max=num_epochs-8,
+        eta_min=lr * 1e-4,
+        begin=8,
+        end=num_epochs,
+        by_epoch=True,
+        convert_to_iter_based=True),
+    # momentum scheduler
+    # During the first 8 epochs, momentum increases from 0 to 0.85 / 0.95
+    # during the next 12 epochs, momentum increases from 0.85 / 0.95 to 1
+    dict(
+        type='CosineAnnealingMomentum',
+        T_max=8,
+        eta_min=0.85 / 0.95,
+        begin=0,
+        end=8,
+        by_epoch=True,
+        convert_to_iter_based=True),
+    dict(
+        type='CosineAnnealingMomentum',
+        T_max=num_epochs-8,
+        eta_min=1,
+        begin=8,
+        end=num_epochs,
+        by_epoch=True,
+        convert_to_iter_based=True)
 ]
 
-train_cfg = dict(max_epochs=num_epochs_training, val_interval=25)
+train_cfg = dict(max_epochs=num_epochs_training, val_interval=20)
 
 find_unused_parameters = False
 
 # pretrain_path can be found here:
 # https://drive.google.com/file/d/1ABI5BoQCkCkP4B0pO5KBJ3Ni0tei0gZi/view
-load_from = 'work_dirs/petr_vovnet_gridmask_p4_800x320-nus-driving-carla/fcos3d_vovnet_imgbackbone-remapped.pth'
+load_from = './work_dirs/petr_vovnet_gridmask_p4_800x320-nus-driving-carla1.0/epoch_25.pth'
 resume = False
 
 default_hooks = dict(
     timer=dict(type='IterTimerHook'),
-    logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
+    logger=dict(type='LoggerHook', interval=50, log_metric_by_epoch=True),
     param_scheduler=dict(type='ParamSchedulerHook'),
     checkpoint=dict(type='CheckpointHook', interval=1, by_epoch=True),
     sampler_seed=dict(type='DistSamplerSeedHook'),

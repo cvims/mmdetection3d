@@ -453,9 +453,10 @@ def update_nuscenes_driving_infos(pkl_path, out_dir, subfolder):
         ('car', 'truck', 'trailer', 'bus', 'bicycle',
          'motorcycle', 'pedestrian', 'barrier'),
     }
+    
     nusc = NuScenesDrivIng(
         version=data_list['metadata']['version'],
-        dataroot=f'./data/nuscenes-driving/{subfolder}' if subfolder else './data/nuscenes-driving',
+        dataroot=f'{os.path.dirname(pkl_path)}/{subfolder}' if subfolder else os.path.dirname(pkl_path),
         verbose=True)
 
     print('Start updating:')

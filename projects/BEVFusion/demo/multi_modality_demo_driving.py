@@ -16,18 +16,18 @@ from mmdet3d.structures import LiDARInstance3DBoxes
 
 def parse_args():
     parser = ArgumentParser()
-    parser.add_argument('--data-root', default=r'data/nuscenes-driving', help='Point cloud file')
-    parser.add_argument('--ann', default=r'data/nuscenes-driving/nuscenes-driving_infos_train.pkl', help='ann file')
+    parser.add_argument('--data-root', default=r'data/driving/di_day', help='Point cloud file')
+    parser.add_argument('--ann', default=r'data/driving/di_day/nuscenes-driving_infos_train.pkl', help='ann file')
     # parser.add_argument('config', help='Config file')
-    parser.add_argument('--config', default=r'work_dirs/bev_fusion/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-3d.py', help='Config file')
+    parser.add_argument('--config', default=r'configs_driving/BEVFusion/eval_bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-carla.py', help='Config file')
     # parser.add_argument('checkpoint', help='Checkpoint file')
-    parser.add_argument('--checkpoint', default=r'work_dirs/bev_fusion/epoch_10.pth', help='Checkpoint file')
+    parser.add_argument('--checkpoint', default=r'work_dirs/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-driving-carla/epoch_5.pth', help='Checkpoint file')
     parser.add_argument(
         '--device', default='cuda:0', help='Device used for inference')
     parser.add_argument(
         '--score-thr', type=float, default=0.0, help='bbox score threshold')
     parser.add_argument(
-        '--out-dir', type=str, default='demo', help='dir to save results')
+        '--out-dir', type=str, default='tmp/demo', help='dir to save results')
     parser.add_argument(
         '--show',
         action='store_true',
@@ -53,7 +53,7 @@ def main(args):
 
     pcds = sorted([os.path.join(pcd_dir, f) for f in os.listdir(pcd_dir)])[:100]
     imgs = sorted([os.path.join(img_dir, f) for f in os.listdir(img_dir)])[:100]
-
+    import pdb; pdb.set_trace()
     ann_content = mmengine.load(args.ann)
 
     for i, (_pcd, _img) in enumerate(zip(pcds, imgs)):

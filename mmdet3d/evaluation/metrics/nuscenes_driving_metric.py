@@ -93,6 +93,7 @@ class NuScenesDrivingMetric(BaseMetric):
                  jsonfile_prefix: Optional[str] = None,
                  eval_version: str = 'detection_2025',
                  collect_device: str = 'cpu',
+                 dataset_type: str = 'carla',
                  backend_args: Optional[dict] = None) -> None:
         self.default_prefix = 'NuScenesDrivIng metric'
         super(NuScenesDrivingMetric, self).__init__(
@@ -118,6 +119,7 @@ class NuScenesDrivingMetric(BaseMetric):
 
         self.eval_version = eval_version
         self.eval_detection_configs = config_factory(self.eval_version)
+        self.dataset_type = dataset_type
 
 
     def process(self, data_batch: dict, data_samples: Sequence[dict]) -> None:
@@ -242,7 +244,8 @@ class NuScenesDrivingMetric(BaseMetric):
             result_path=result_path,
             eval_set=eval_set_map[self.version],
             output_dir=output_dir,
-            verbose=False)
+            verbose=False,
+            dataset_type=self.dataset_type)
         nusc_eval.main(render_curves=False)
 
         # record metrics

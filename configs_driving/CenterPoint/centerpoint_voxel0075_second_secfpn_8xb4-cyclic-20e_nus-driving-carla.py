@@ -30,7 +30,7 @@ model = dict(
     test_cfg=dict(
         pts=dict(voxel_size=voxel_size[:2], pc_range=point_cloud_range[:2])))
 
-dataset_type = 'NuScenesDatasetDriving'
+dataset_type = 'NuScenesDrivIngDataset'
 data_root = 'data/nuscenes-driving/'
 backend_args = None
 
@@ -197,10 +197,9 @@ train_cfg = dict(by_epoch=True, max_epochs=num_epochs, val_interval=12)
 
 default_hooks = dict(
     timer=dict(type='IterTimerHook'),
-    logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
+    logger=dict(type='LoggerHook', interval=50),
     param_scheduler=dict(type='ParamSchedulerHook'),
     checkpoint=dict(type='CheckpointHook', interval=1, by_epoch=True),
     sampler_seed=dict(type='DistSamplerSeedHook'),
     visualization=dict(type='Det3DVisualizationHook')
 )
-

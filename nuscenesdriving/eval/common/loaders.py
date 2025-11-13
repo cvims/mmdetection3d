@@ -50,13 +50,18 @@ def load_prediction(result_path: str, max_boxes_per_sample: int, box_cls, verbos
     return all_results, meta
 
 
-def load_gt(nusc: NuScenesDrivIng, eval_split: str, box_cls, verbose: bool = False) -> EvalBoxes:
+def load_gt(nusc: NuScenesDrivIng,
+            eval_split: str,
+            box_cls,
+            verbose: bool = False,
+            dataset_type: str = 'carla') -> EvalBoxes:
     """
     Loads ground truth boxes from DB.
     :param nusc: A NuScenes instance.
     :param eval_split: The evaluation split for which we load GT boxes.
     :param box_cls: Type of box to load, e.g. DetectionBox or TrackingBox.
     :param verbose: Whether to print messages to stdout.
+    :param dataset_type: Type of dataset, e.g., 'carla' or "driving".
     :return: The GT boxes.
     """
     # Init.
@@ -71,7 +76,7 @@ def load_gt(nusc: NuScenesDrivIng, eval_split: str, box_cls, verbose: bool = Fal
     assert len(sample_tokens_all) > 0, "Error: Database has no samples!"
 
     # Only keep samples from this split.
-    splits = create_splits_scenes()
+    splits = create_splits_scenes(dataset_type, verbose=verbose)
 
     # Check compatibility of split with nusc_version.
     version = nusc.version

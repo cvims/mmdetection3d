@@ -47,6 +47,7 @@ class DetectionEval:
                  result_path: str,
                  eval_set: str,
                  output_dir: str = None,
+                 dataset_type: str = 'carla',
                  verbose: bool = True):
         """
         Initialize a DetectionEval object.
@@ -79,7 +80,7 @@ class DetectionEval:
             print('Initializing nuScenes detection evaluation')
         self.pred_boxes, self.meta = load_prediction(self.result_path, self.cfg.max_boxes_per_sample, DetectionBox,
                                                      verbose=verbose)
-        self.gt_boxes = load_gt(self.nusc, self.eval_set, DetectionBox, verbose=verbose)
+        self.gt_boxes = load_gt(self.nusc, self.eval_set, DetectionBox, verbose=verbose, dataset_type=dataset_type)
 
         print('1', set(self.pred_boxes.sample_tokens))
         print('2', set(self.gt_boxes.sample_tokens))

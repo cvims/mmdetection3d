@@ -44,6 +44,7 @@ class TrackingEval:
                  nusc_version: str,
                  nusc_dataroot: str,
                  verbose: bool = True,
+                 dataset_type: str = "carla",
                  render_classes: List[str] = None):
         """
         Initialize a TrackingEval object.
@@ -82,7 +83,7 @@ class TrackingEval:
             print('Initializing nuScenes tracking evaluation')
         pred_boxes, self.meta = load_prediction(self.result_path, self.cfg.max_boxes_per_sample, TrackingBox,
                                                 verbose=verbose)
-        gt_boxes = load_gt(nusc, self.eval_set, TrackingBox, verbose=verbose)
+        gt_boxes = load_gt(nusc, self.eval_set, TrackingBox, verbose=verbose, dataset_type=dataset_type)
 
         assert set(pred_boxes.sample_tokens) == set(gt_boxes.sample_tokens), \
             "Samples in split don't match samples in predicted tracks."

@@ -224,7 +224,7 @@ class Det3DVisualizationHook(Hook):
                     o3d_save_path = osp.basename(lidar_path).split(
                         '.')[0] + '.png'
                     o3d_save_path = osp.join(self.test_out_dir, o3d_save_path)
-
+                    
             self._visualizer.add_datasample(
                 'test sample',
                 data_input,

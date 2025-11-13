@@ -303,13 +303,14 @@ find_unused_parameters = False
 # pretrain_path can be found here:
 # https://drive.google.com/file/d/1ABI5BoQCkCkP4B0pO5KBJ3Ni0tei0gZi/view
 load_from = 'work_dirs/pretrained/imgbackbone_fcos3d_vovnet/fcos3d_vovnet_imgbackbone-remapped.pth'
-resume = False
+resume = True
+work_dir = './work_dirs/petr2.0'
 
 default_hooks = dict(
     timer=dict(type='IterTimerHook'),
-    logger=dict(type='LoggerHook', interval=1, log_metric_by_epoch=True),
+    logger=dict(type='LoggerHook', interval=50, log_metric_by_epoch=True),
     param_scheduler=dict(type='ParamSchedulerHook'),
-    checkpoint=dict(type='CheckpointHook', interval=5, by_epoch=True),
+    checkpoint=dict(type='CheckpointHook', interval=1, by_epoch=True),
     sampler_seed=dict(type='DistSamplerSeedHook'),
     visualization=dict(type='Det3DVisualizationHook')
 )
