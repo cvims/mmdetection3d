@@ -96,7 +96,7 @@ def nuscenes_driving_data_prep(root_path,
                        dataset_name,
                        out_dir,
                        max_sweeps=10,
-                       subfolder='di_day'):
+                       subfolder='day'):
     """Prepare data related to nuScenes dataset.
 
     Related data consists of '.pkl' files recording basic infos,

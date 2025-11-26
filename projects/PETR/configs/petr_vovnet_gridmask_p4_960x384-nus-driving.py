@@ -6,7 +6,7 @@ _base_ = [
 backbone_norm_cfg = dict(type='LN', requires_grad=True)
 custom_imports = dict(imports=['projects.PETR.petr'])
 
-# Driving di_day norm values (DONT USE THEM WITH PRETRAINED BACKBONE)
+# Driving day norm values (DONT USE THEM WITH PRETRAINED BACKBONE)
 # mean=[133.39681933, 134.46777097, 133.59565155]
 # std=[52.97550372, 39.42423722, 41.34866047]
 
@@ -123,7 +123,7 @@ model = dict(
                 pc_range=point_cloud_range))))
 
 dataset_type = 'NuScenesDrivIngDataset'
-data_root = 'data/nuscenes-driving/di_day/'
+data_root = 'data/nuscenes-driving/day/'
 backend_args = None
 
 db_sampler = dict(

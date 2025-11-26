@@ -1307,7 +1307,7 @@ def parse_args():
         type=str,
         default='',
         required=False,
-        help='extra for dataset, e.g. for nuscenes-driving "di_day".'
+        help='extra for dataset, e.g. for nuscenes-driving "day".'
     )
     args = parser.parse_args()
     return args
